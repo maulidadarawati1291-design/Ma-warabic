@@ -49,3 +49,8 @@ Suara mengikuti jenis karakter (perempuan atau laki-laki). Efek suara sorak dan 
 - Siswa: `/siswa` (tombol "📊 Dashboard" di Peta). Isinya lencana, progres tiap tema, nilai rata-rata, kata yang perlu diulang, dan riwayat terbaru.
 - Guru: `/guru` (tautan "Masuk sebagai guru" di halaman masuk). PIN bawaan `guru123`; ganti lewat variabel lingkungan `NEXT_PUBLIC_GURU_PIN` di Vercel. PIN ini hanya pembatas sederhana di peramban, bukan keamanan sungguhan.
 - Data tersimpan di `localStorage` perangkat. Untuk menggabungkan beberapa perangkat: siswa menekan "Unduh hasilku untuk guru", lalu guru memilih berkas itu di "Gabungkan data". Untuk sinkronisasi otomatis antar perangkat dibutuhkan database online (misalnya Supabase).
+
+## Tampilan dan suara
+- Ikon: `app/icon.svg` (ikon tab) dan `app/apple-icon.png` (ikon layar utama).
+- Gambar kosakata: emoji 3D Noto dari CDN (ukuran besar beranimasi); jika gagal dimuat otomatis beralih ke Twemoji. Perlu internet.
+- Backsound dibuat dengan WebAudio, berbeda untuk halaman masuk, peta, tema, tiap game, dan dashboard (`lib/bgm.ts`). Musik baru berbunyi setelah layar disentuh pertama kali; tombol 🎵 di kiri bawah untuk mematikan.

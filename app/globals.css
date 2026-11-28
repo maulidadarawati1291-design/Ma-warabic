@@ -1,12 +1,8 @@
+@import url("https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap");
 @import "tailwindcss";
-@theme { --font-sans: var(--font-baloo), ui-rounded, system-ui, sans-serif; }
+@theme { --font-sans: var(--font-baloo), "Noto Color Emoji", ui-rounded, system-ui, sans-serif; }
 
-body {
-  color: #2b2350;
-  background: radial-gradient(circle at 1px 1px, #ffffffaa 2px, transparent 0) 0 0/26px 26px,
-    linear-gradient(180deg, #bfe9ff, #fff3c4 60%, #ffe0ec);
-  background-attachment: fixed;
-}
+body { color: #2b2350; background: #fff6ec; }
 .arab { font-family: var(--font-arab), serif; direction: rtl; line-height: 1.9; }
 :focus-visible { outline: 4px solid #2b2350; outline-offset: 3px; }
 .btn { display: inline-flex; align-items: center; gap: .4rem; border-radius: 999px; padding: .55rem 1.4rem; font-weight: 800;
@@ -72,3 +68,13 @@ body {
 @media (prefers-reduced-motion: reduce) { .letus, .kempis, .shard { animation: none !important; } .letus { opacity: 0; } }
 
 @media print { .no-print { display: none !important; } body { background: #fff; } }
+
+@keyframes blob { from { transform: translate(0, 0) scale(1); } to { transform: translate(60px, 40px) scale(1.18); } }
+.blob { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .8; animation: blob var(--d, 36s) ease-in-out infinite alternate; }
+@keyframes rise { 0% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-75vh) rotate(3deg); } 100% { transform: translateY(-140vh) rotate(-3deg); } }
+.rise { animation: rise 80s linear infinite; }
+@keyframes cloud { from { transform: translateX(-30vw); } to { transform: translateX(130vw); } }
+.cloud { animation: cloud 100s linear infinite; }
+@keyframes fly { from { transform: translate(-10vw, 0); } 50% { transform: translate(50vw, -6vh); } to { transform: translate(110vw, 2vh); } }
+.fly { animation: fly 50s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .blob, .rise, .cloud, .fly { animation: none !important; } }

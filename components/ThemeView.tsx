@@ -25,6 +25,9 @@ export default function ThemeView({ theme }: { theme: Theme }) {
     window.addEventListener("pagehide", reset);
     return () => { window.removeEventListener("pagehide", reset); reset(); };
   }, [r, theme.slug]);
+  // Backsound mengikuti game yang sedang dibuka.
+  useEffect(() => { window.dispatchEvent(new CustomEvent("mw-bgm", { detail: g ?? "tema" })); }, [g]);
+  useEffect(() => () => { window.dispatchEvent(new CustomEvent("mw-bgm", { detail: null })); }, []);
   if (!ready) return null;
 
   const mine = prog[theme.slug] ?? {};

@@ -223,8 +223,8 @@ export function sentOf(w: Word, adj = false, k?: number): Sent {
 }
 
 // Profil karakter. min = poin yang dibutuhkan; f = khusus "b" (laki-laki) atau "g" (perempuan).
-export type Look = { sex: number; skin: number; face: number; hair: number; hijab: number; hc: number; mood: number; outfit: number; oc: number; acc: number[] };
-export const DEFAULT_LOOK: Look = { sex: 0, skin: 0, face: 0, hair: 0, hijab: 0, hc: 0, mood: 0, outfit: 0, oc: 0, acc: [] };
+export type Look = { sex: number; skin: number; face: number; hair: number; hijab: number; hc: number; mood: number; outfit: number; oc: number; acc: number[]; bg?: number };
+export const DEFAULT_LOOK: Look = { sex: 0, skin: 0, face: 0, hair: 0, hijab: 0, hc: 0, mood: 0, outfit: 0, oc: 0, acc: [], bg: 0 };
 export const SKINS = ["#ffe0c2", "#f6c99b", "#e0a070", "#b97a4a", "#8d5524"];
 export const HAIRC = ["#2b2350", "#6b3e26", "#e9b44c", "#ff5fa2", "#3a86ff", "#8e6bff", "#2fbf71", "#f4f4f4"];
 export const OUTC = ["#5aa0ff", "#ff6b6b", "#2fbf71", "#a78bfa", "#ffb830", "#ff5fa2", "#2ec4b6", "#2b2350", "#f4f4f4"];
@@ -242,6 +242,7 @@ export const OUTFITS: Opt[] = [
 export const ACCS: Opt[] = [
   { n: "Kacamata", min: 0 }, { n: "Kacamata Hitam", min: 100 }, { n: "Topi", min: 50 }, { n: "Kupluk", min: 100 }, { n: "Peci", min: 0, f: "b" }, { n: "Headphone", min: 250 },
   { n: "Bando", min: 0, f: "g" }, { n: "Pita", min: 50, f: "g" }, { n: "Jepit Bintang", min: 150, f: "g" }, { n: "Syal", min: 200 }, { n: "Mahkota", min: 600 },
+  { n: "Telinga Kucing", min: 150 }, { n: "Mahkota Bunga", min: 100, f: "g" }, { n: "Kacamata Bintang", min: 200 },
 ];
 export const MOODS: Opt[] = [{ n: "Senang", min: 0 }, { n: "Semangat", min: 0 }, { n: "Keren", min: 200 }, { n: "Jahil", min: 300 }];
 
@@ -345,3 +346,6 @@ export function sentences(t: Theme): { ar: string; id: string; e: string }[] {
   const seen = new Set<string>();
   return [...a, ...b].filter((x) => (seen.has(x.ar) ? false : (seen.add(x.ar), true)));
 }
+
+// Latar karakter (gradasi lingkaran di belakang karakter).
+export const BGS = [["#ffe3ef", "#ffb3d1"], ["#dff1ff", "#9fd0ff"], ["#e3fbee", "#a8e6c3"], ["#fff4d1", "#ffd88a"], ["#ece4ff", "#c7b3ff"], ["#ffe8d3", "#ffbf94"], ["#d6f7ee", "#8fe0c6"], ["#6a5acd", "#2b2350"]];

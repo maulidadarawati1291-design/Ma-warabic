@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { HAIRC, OUTC, SKINS, type Look } from "@/lib/data";
+import { BGS, HAIRC, OUTC, SKINS, type Look } from "@/lib/data";
 
 const ink = "#2b2350";
 const fr = "M23 46 Q20 14 50 14 Q80 14 77 46 Q70 30 50 30 Q30 30 23 46Z";
@@ -13,7 +13,7 @@ const FRONT: Record<number, string> = {
   7: "M23 46 Q20 14 50 14 Q80 14 77 46 Q66 24 50 30 Q34 24 23 46Z",
   8: "M24 42 Q24 14 50 14 Q76 14 76 42 L76 34 Q50 26 24 34Z",
 };
-// Model hijab: bentuk luar; lubang wajah (HOLE) memotong sehingga dahi tidak terlihat.
+// Hijab: bentuk luar; lubang wajah (HOLE) memotong sehingga dahi tertutup.
 const HOLE = "M28 50 Q28 29 50 29 Q72 29 72 50 Q72 72 50 74 Q28 72 28 50Z";
 const HIJAB = [
   "",
@@ -22,17 +22,22 @@ const HIJAB = [
   "M14 56 Q12 6 50 6 Q88 6 86 56 Q88 82 50 84 Q12 82 14 56Z ",
   "M10 56 Q8 2 50 2 Q92 2 90 56 L98 100 L2 100Z ",
 ];
+const starPts = (cx: number, cy: number) => Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? 5 : 11; return `${cx + r * Math.cos(a)},${cy + r * Math.sin(a)}`; }).join(" ");
 
 export default function Avatar({ look: l, size = 80 }: { look: Look; size?: number }) {
   const sk = SKINS[l.skin], hc = HAIRC[l.hc], oc = OUTC[l.oc], o = l.outfit, h = l.hair, hj = l.hijab, girl = l.sex === 1;
-  const eye = (x: number, r = 3) => <circle cx={x} cy={47} r={r} fill={ink} />;
+  const bi = l.bg ?? 0, bg = BGS[bi] ?? BGS[0];
+  const shade = "rgba(120,60,20,.14)";
+  const eye = (x: number, r = 4) => <g><circle cx={x} cy={47} r={r} fill={ink} /><circle cx={x - r * 0.35} cy={47 - r * 0.4} r={r * 0.4} fill="#fff" /><circle cx={x + r * 0.35} cy={47 + r * 0.35} r={r * 0.2} fill="#fff" /></g>;
   const mouth = (d: string) => <path d={d} stroke={ink} strokeWidth="3" fill="none" strokeLinecap="round" />;
-  const cheeks = <><circle cx="33" cy="57" r="4" fill="#ff8fa3" opacity=".55" /><circle cx="67" cy="57" r="4" fill="#ff8fa3" opacity=".55" /></>;
+  const cheeks = <><circle cx="33" cy="57" r="4.5" fill="#ff8fa3" opacity=".55" /><circle cx="67" cy="57" r="4.5" fill="#ff8fa3" opacity=".55" /></>;
   const lash = girl ? <path d="M34 44 l-3 -2 M66 44 l3 -2" stroke={ink} strokeWidth="2" strokeLinecap="round" /> : null;
+  const brows = <path d="M34 38 Q40 35 46 38 M54 38 Q60 35 66 38" stroke={ink} strokeOpacity=".55" strokeWidth="2.2" fill="none" strokeLinecap="round" />;
+  const nose = <path d="M50 51 q-2.5 5 2 5" stroke="rgba(140,70,30,.5)" strokeWidth="1.8" fill="none" strokeLinecap="round" />;
   const moods = [
     <>{eye(40)}{eye(60)}{lash}{mouth("M40 58 Q50 68 60 58")}{cheeks}</>,
-    <>{eye(40, 5)}{eye(60, 5)}<circle cx="42" cy="45" r="1.8" fill="#fff" /><circle cx="62" cy="45" r="1.8" fill="#fff" />{lash}<path d="M38 57 Q50 75 62 57Z" fill="#c0392b" />{cheeks}</>,
-    <><rect x="29" y="42" width="19" height="10" rx="4" fill={ink} /><rect x="52" y="42" width="19" height="10" rx="4" fill={ink} />{mouth("M38 62 Q52 68 62 58")}</>,
+    <>{eye(40, 5.5)}{eye(60, 5.5)}{lash}<path d="M38 57 Q50 75 62 57Z" fill="#c0392b" /><path d="M43 63 Q50 70 57 63 Q50 66 43 63Z" fill="#ff8fa3" />{cheeks}</>,
+    <><rect x="29" y="42" width="19" height="10" rx="4" fill={ink} /><rect x="52" y="42" width="19" height="10" rx="4" fill={ink} /><path d="M31 44 l6 0" stroke="#fff" strokeOpacity=".5" strokeWidth="2" />{mouth("M38 62 Q52 68 62 58")}</>,
     <>{eye(40)}{mouth("M55 47 h10")}{lash}{mouth("M40 58 Q50 66 60 58")}<path d="M47 62 Q51 74 56 62Z" fill="#ff5fa2" />{cheeks}</>,
   ];
   const back: Record<number, ReactNode> = {
@@ -68,18 +73,26 @@ export default function Avatar({ look: l, size = 80 }: { look: Look; size?: numb
     <path d="M68 22 l2.5 6 6.5 .5 -5 4.2 1.7 6.3 -5.7 -3.5 -5.7 3.5 1.7 -6.3 -5 -4.2 6.5 -.5Z" fill="#ffd23f" stroke="#c98700" strokeWidth="1" />,
     <><path d="M34 72 Q50 84 66 72 L66 80 Q50 92 34 80Z" fill="#ff6b6b" /><path d="M58 82 L62 98 L68 96 L64 80Z" fill="#ff6b6b" /></>,
     <path d="M32 22 L36 6 L44 16 L50 4 L56 16 L64 6 L68 22Z" fill="#ffd23f" stroke="#c98700" strokeWidth="2" />,
+    <><path d="M26 36 L30 6 L48 24Z M74 36 L70 6 L52 24Z" fill="#ff8fc0" /><path d="M31 28 L33 14 L42 24Z M69 28 L67 14 L58 24Z" fill="#ffd6e8" /><path d="M24 34 Q50 12 76 34" stroke="#ff8fc0" strokeWidth="5" fill="none" /></>,
+    <>{[[28, 30, "#ff8fc0"], [38, 22, "#ffd23f"], [50, 19, "#ffffff"], [62, 22, "#ff8fc0"], [72, 30, "#ffd23f"]].map(([x, y, c]) => <g key={String(x)}><circle cx={x} cy={y} r="6" fill={String(c)} /><circle cx={x} cy={y} r="2.2" fill="#ff9f1c" /></g>)}<path d="M33 27 Q39 20 44 24 M56 24 Q62 20 67 27" stroke="#2fbf71" strokeWidth="3" fill="none" strokeLinecap="round" /></>,
+    <><polygon points={starPts(40, 47)} fill="#ff5fa2" stroke={ink} strokeWidth="2" strokeLinejoin="round" /><polygon points={starPts(60, 47)} fill="#ff5fa2" stroke={ink} strokeWidth="2" strokeLinejoin="round" /><path d="M49 46h2" stroke={ink} strokeWidth="2" /></>,
   ];
   return (
     <svg viewBox="0 0 100 100" width={size} height={size} role="img" aria-label="Profil karakter" className="inline-block overflow-visible">
+      <defs><radialGradient id={`mwbg${bi}`} cx=".5" cy=".4" r=".7"><stop offset="0" stopColor={bg[0]} /><stop offset="1" stopColor={bg[1]} /></radialGradient></defs>
+      <circle cx="50" cy="52" r="49" fill={`url(#mwbg${bi})`} />
       {o === 8 && <path d="M18 100 L26 68 L74 68 L82 100Z" fill="#ff5fa2" />}
       {!hj && back[h]}
       <path d="M12 100 Q12 74 50 74 Q88 74 88 100Z" fill={o === 6 || o === 9 ? "#fff" : oc} />
+      <path d="M12 100 Q12 74 50 74 L50 100Z" fill="#fff" opacity=".12" /><path d="M50 74 Q88 74 88 100 L50 100Z" fill="#000" opacity=".08" />
       {decor[o]}
-      <rect x="43" y="64" width="14" height="14" fill={sk} />
+      <rect x="43" y="64" width="14" height="14" fill={sk} /><ellipse cx="50" cy="71" rx="14" ry="5" fill={shade} />
+      <ellipse cx="24" cy="50" rx="5" ry="7" fill={sk} /><ellipse cx="76" cy="50" rx="5" ry="7" fill={sk} /><ellipse cx="24.5" cy="50" rx="2.4" ry="4" fill={shade} /><ellipse cx="75.5" cy="50" rx="2.4" ry="4" fill={shade} />
       {l.face === 0 ? <circle cx="50" cy="46" r="26" fill={sk} /> : l.face === 1 ? <ellipse cx="50" cy="47" rx="22" ry="28" fill={sk} /> : <rect x="25" y="20" width="50" height="52" rx="14" fill={sk} />}
       {hj > 0
-        ? <><path fillRule="evenodd" d={HIJAB[hj] + HOLE} fill={hc} /><path d={HOLE} fill="none" stroke="#0002" strokeWidth="2.5" /></>
-        : <path d={FRONT[h]} fill={hc} />}
+        ? <><path fillRule="evenodd" d={HIJAB[hj] + HOLE} fill={hc} /><path d={HOLE} fill="none" stroke="#0002" strokeWidth="2.5" /><path d="M36 14 Q50 8 64 14" stroke="#fff" strokeOpacity=".3" strokeWidth="3.5" fill="none" strokeLinecap="round" /></>
+        : <><path d={FRONT[h]} fill={hc} /><path d="M34 24 Q50 17 66 24" stroke="#fff" strokeOpacity=".35" strokeWidth="3.5" fill="none" strokeLinecap="round" /></>}
+      {brows}{nose}
       {moods[l.mood]}
       {l.acc.map((a) => <g key={a}>{accs[a]}</g>)}
     </svg>
