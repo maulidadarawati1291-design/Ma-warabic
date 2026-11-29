@@ -54,3 +54,7 @@ Suara mengikuti jenis karakter (perempuan atau laki-laki). Efek suara sorak dan 
 - Ikon: `app/icon.svg` (ikon tab) dan `app/apple-icon.png` (ikon layar utama).
 - Gambar kosakata: emoji 3D Noto dari CDN (ukuran besar beranimasi); jika gagal dimuat otomatis beralih ke Twemoji. Perlu internet.
 - Backsound dibuat dengan WebAudio, berbeda untuk halaman masuk, peta, tema, tiap game, dan dashboard (`lib/bgm.ts`). Musik baru berbunyi setelah layar disentuh pertama kali; tombol 🎵 di kiri bawah untuk mematikan.
+
+## Halaman awal (4 slide)
+1. Selamat datang (ikon, حَمَاسٌ وَنَشَاطٌ، مَرْحَبًا)  2. Isi datamu (Kartu Petualang)  3. Buat karakter (Ruang Ganti)  4. Mulai petualangan. Tiap slide punya lagu sendiri.
+Karakter berupa kartun seluruh badan yang digambar dengan SVG (`components/Avatar.tsx`).

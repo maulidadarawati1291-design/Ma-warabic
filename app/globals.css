@@ -78,3 +78,7 @@ body { color: #2b2350; background: #fff6ec; }
 @keyframes fly { from { transform: translate(-10vw, 0); } 50% { transform: translate(50vw, -6vh); } to { transform: translate(110vw, 2vh); } }
 .fly { animation: fly 50s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .blob, .rise, .cloud, .fly { animation: none !important; } }
+
+@keyframes slidein { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
+.slide-in { animation: slidein .4s ease-out; }
+@media (prefers-reduced-motion: reduce) { .slide-in { animation: none; } }
