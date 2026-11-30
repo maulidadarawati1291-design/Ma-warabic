@@ -6,7 +6,6 @@ import { ACCS, BGS, DEFAULT_LOOK, FACES, HAIRC, HAIRS, HIJABS, MOODS, OUTC, OUTF
 import { getProfil, idOf, loadProg, points, pullMerge, setProfil } from "@/lib/util";
 import { Illus } from "@/components/Illus";
 import Avatar, { type View } from "@/components/Avatar";
-import Hero from "@/components/Hero";
 
 const TABS = [["sex", "Karakter", "🧒"], ["skin", "Kulit", "🖐️"], ["face", "Wajah", "🙂"], ["hair", "Rambut", "💇"], ["hc", "Warna Rambut", "🎨"], ["hijab", "Hijab", "🧕"],
   ["outfit", "Baju", "👕"], ["oc", "Warna Baju", "🌈"], ["acc", "Aksesori", "🕶️"], ["mood", "Ekspresi", "😄"], ["bg", "Latar", "🖼️"]] as const;
@@ -32,6 +31,8 @@ export default function Masuk() {
   // Setiap slide punya lagu sendiri.
   useEffect(() => { window.dispatchEvent(new CustomEvent("mw-bgm", { detail: `login${slide + 1}` })); }, [slide]);
   useEffect(() => () => { window.dispatchEvent(new CustomEvent("mw-bgm", { detail: null })); }, []);
+  // Di slide pertama, bilah logo di atas disembunyikan karena ikon sudah menjadi sorotan.
+  useEffect(() => { const d = document.documentElement; if (slide === 0) d.dataset.hero = "1"; else delete d.dataset.hero; return () => { delete d.dataset.hero; }; }, [slide]);
 
   const side = look.sex ? "g" : "b";
   const tabs = TABS.filter((t) => t[0] !== "hijab" || look.sex === 1);
@@ -89,6 +90,7 @@ export default function Masuk() {
 
   return (
     <main className="mx-auto max-w-xl px-4 py-6 text-center">
+      {slide > 0 && (
       <ol className="mb-4 flex justify-center gap-2" aria-label="Langkah">
         {STEPS.map((s, i) => (
           <li key={s} aria-current={i === slide ? "step" : undefined} className={`flex items-center gap-1 rounded-full px-3 py-1 text-xs font-extrabold shadow ${i === slide ? "bg-[#ff8fc0]" : i < slide ? "bg-[#a8f0c6]" : "bg-white/80"}`}>
@@ -96,26 +98,27 @@ export default function Masuk() {
           </li>
         ))}
       </ol>
+      )}
 
       <div key={slide} className="slide-in">
         {slide === 0 && (
-          <>
-            <section className="relative overflow-hidden rounded-[2.2rem] px-5 py-10 text-white shadow-xl">
-              <Hero />
-              <div className="relative flex flex-col items-center gap-2">
-                <p className="wiggle w-fit rounded-full bg-white px-5 py-1 text-xl font-extrabold text-[#2b2350]">🔥 <span className="arab inline-block">حَمَاسٌ وَنَشَاطٌ!</span> 🔥</p>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/ikon.png" alt="Ikon Ma’warabic" width={150} height={150} className="bob rounded-[2rem] shadow-2xl" />
-                <p className="arab text-7xl font-extrabold" style={{ textShadow: "0 5px 0 #2b2350" }}>مَرْحَبًا</p>
-                <h1 className="text-6xl font-extrabold" aria-label="Ma'warabic">
-                  {"Ma’warabic".split("").map((c, i) => <span key={i} className="bob inline-block" style={{ color: LET[i % LET.length], animationDelay: `${i * 0.12}s`, textShadow: "0 4px 0 #2b2350" }}>{c}</span>)}
-                </h1>
-                <p className="arab mt-1 text-2xl font-extrabold" style={shadow}>هَيَّا بِنَا نَتَعَلَّمِ اللُّغَةَ الْعَرَبِيَّةَ بِاللَّعِبِ!</p>
-              </div>
-            </section>
-            <button type="button" className="btn mt-5 w-full justify-center py-3 text-3xl" style={{ "--c": "#ff8fc0" } as CSSProperties} onClick={() => setSlide(1)}>Ayo Mulai ▶</button>
-            <p className="mt-5 text-sm font-bold"><Link href="/guru" className="underline">Masuk sebagai guru</Link></p>
-          </>
+          <section className="relative mx-auto flex min-h-[80vh] max-w-md flex-col items-center justify-center gap-4 text-center">
+            {/* Latar halaman pertama: krem lembut dan bukit tenang, serasi dengan ikon. */}
+            <div aria-hidden="true" className="fixed inset-0 -z-10" style={{ background: "radial-gradient(circle at 50% 30%, #fff8f0 0, #f4ebe0 55%, #ebdccb 100%)" }}>
+              <svg viewBox="0 0 1200 220" preserveAspectRatio="none" className="absolute bottom-0 h-36 w-full">
+                <path d="M0 120 Q300 40 600 110 T1200 100 V220 H0Z" fill="#e9b99b" opacity=".55" />
+                <path d="M0 170 Q300 110 620 165 T1200 150 V220 H0Z" fill="#8fa182" opacity=".55" />
+              </svg>
+            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/ikon.png" alt="Ikon Ma’warabic" width={176} height={176} className="bob rounded-[2.4rem]" style={{ boxShadow: "0 24px 48px -14px rgba(201,123,92,.6)" }} />
+            <h1 className="mt-3 text-5xl font-extrabold sm:text-6xl" style={{ color: "#5a3e36" }}>Ma’warabic</h1>
+            <p className="arab text-4xl font-extrabold" style={{ color: "#c97b5c" }}>مَرْحَبًا</p>
+            <p className="arab max-w-xs text-lg font-bold" style={{ color: "#5a3e36", opacity: 0.8 }}>هَيَّا بِنَا نَتَعَلَّمِ اللُّغَةَ الْعَرَبِيَّةَ بِاللَّعِبِ!</p>
+            <button type="button" className="btn mt-4 w-full max-w-xs justify-center py-3 text-2xl" style={{ "--c": "#b5654a", color: "#fff8f0" } as CSSProperties} onClick={() => setSlide(1)}>Ayo Mulai ▶</button>
+            <p className="arab text-base font-bold" style={{ color: "#8fa182" }}>حَمَاسٌ وَنَشَاطٌ</p>
+            <p className="text-xs font-bold"><Link href="/guru" className="underline" style={{ color: "#5a3e36" }}>Masuk sebagai guru</Link></p>
+          </section>
         )}
 
         {slide === 1 && (

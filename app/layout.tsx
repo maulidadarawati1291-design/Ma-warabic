@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
-import { Baloo_2, Noto_Naskh_Arabic } from "next/font/google";
 import Bg from "@/components/Bg";
+import Link from "next/link";
 import Bgm from "@/components/Bgm";
 import Feedback from "@/components/Feedback";
 import "./globals.css";
-
-const sans = Baloo_2({ subsets: ["latin"], weight: ["500", "700", "800"], variable: "--font-baloo" });
-const arab = Noto_Naskh_Arabic({ subsets: ["arabic"], variable: "--font-arab" });
 
 export const metadata: Metadata = {
   title: "Ma'warabic – Belajar Bahasa Arab Seru",
@@ -15,14 +12,23 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" className={`${sans.variable} ${arab.variable}`}>
+    <html lang="id">
       <body className="font-sans min-h-screen">
         <Bg />
         <Feedback />
         <Bgm />
-        <div className="relative z-10">{children}</div>
+        <div className="relative z-10">
+          <header className="topbar sticky top-0 z-30 flex items-center gap-2 border-b border-white/50 bg-white/60 px-3 py-2 backdrop-blur">
+            <Link href="/peta" className="flex items-center gap-2" aria-label="Ma’warabic, ke Peta Petualangan">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/ikon.png" alt="" width={40} height={40} className="rounded-xl shadow" />
+              <span className="text-lg font-extrabold">Ma’warabic</span>
+            </Link>
+          </header>
+          {children}
+        </div>
         <footer className="relative z-10 px-4 pb-6 text-center text-xs font-semibold">
-          Ilustrasi kata: Twemoji © Twitter, Inc. dan kontributor, lisensi CC-BY 4.0.
+          Ilustrasi: Noto Emoji © Google (Apache 2.0) dan Twemoji (CC-BY 4.0).
         </footer>
       </body>
     </html>

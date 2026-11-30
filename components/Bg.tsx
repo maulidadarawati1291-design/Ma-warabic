@@ -13,7 +13,7 @@ const shapes = [
 const air = [{ x: 14, a: "#ff8fa3", b: "#ffd6e8", d: 70, o: 0 }, { x: 74, a: "#7fd8ff", b: "#d6f1ff", d: 92, o: 30 }, { x: 46, a: "#ffb36b", b: "#ffe2c2", d: 80, o: 55 }];
 const clouds = [{ y: 6, s: 150, d: 95, o: 0 }, { y: 22, s: 110, d: 120, o: 40 }, { y: 12, s: 180, d: 150, o: 80 }, { y: 36, s: 100, d: 110, o: 20 }];
 const cols = ["#ffffff", "#ffd23f", "#ff8fc0", "#7fd8ff"];
-const sp = Array.from({ length: 16 }, (_, i) => ({ x: ((i * 53) % 97) + 1, y: ((i * 37) % 78) + 3, d: 2 + (i % 5) * 0.7, c: cols[i % 4], s: 14 + (i % 3) * 6 }));
+const sp = Array.from({ length: 10 }, (_, i) => ({ x: ((i * 53) % 97) + 1, y: ((i * 37) % 78) + 3, d: 2 + (i % 5) * 0.7, c: cols[i % 4], s: 14 + (i % 3) * 6 }));
 
 export default function Bg() {
   return (
@@ -49,12 +49,6 @@ export default function Bg() {
         <span key={i} className="fly absolute" style={{ top: `${b.y}%`, left: 0, animationDuration: `${b.d}s`, animationDelay: `-${b.o}s` }}>
           <svg viewBox="0 0 40 20" width={28}><path d="M2 12Q10 0 20 11Q30 0 38 12" fill="none" stroke="#5a3e36" strokeWidth="2.6" strokeLinecap="round" /></svg>
         </span>
-      ))}
-      {[[5, "#ffd23f"], [91, "#ff8fa3"]].map(([x, c]) => (
-        <svg key={String(x)} viewBox="0 0 40 120" className="sway absolute top-0 h-28" style={{ left: `${x}%` }}>
-          <line x1="20" y1="0" x2="20" y2="38" stroke="#c9a27a" strokeWidth="2" /><rect x="14" y="34" width="12" height="6" fill="#b8860b" />
-          <rect x="6" y="40" width="28" height="40" rx="12" fill={String(c)} /><circle cx="20" cy="60" r="7" fill="#fff" opacity=".7" /><path d="M20 80V96M14 96H26" stroke="#b8860b" strokeWidth="3" />
-        </svg>
       ))}
       {sp.map((o, i) => <span key={i} className="twinkle absolute font-extrabold" style={{ left: `${o.x}%`, top: `${o.y}%`, color: o.c, fontSize: o.s, "--d": `${o.d}s` } as CSSProperties}>✦</span>)}
       <svg viewBox="0 0 1200 220" preserveAspectRatio="none" className="absolute bottom-0 h-44 w-full">

@@ -23,6 +23,6 @@ export default function Bgm() {
   return (
     <button aria-label={mute ? "Nyalakan musik" : "Matikan musik"} aria-pressed={!mute}
       onClick={() => setMute((m) => { const n = !m; try { localStorage.setItem("mw-bgm-mute", n ? "1" : "0"); } catch {} return n; })}
-      className="no-print fixed bottom-3 left-3 z-40 grid h-11 w-11 place-items-center rounded-full bg-white/90 text-xl shadow-lg">{mute ? "🔇" : "🎵"}</button>
+      className="no-print fixed right-3 top-2 z-40 grid h-11 w-11 place-items-center rounded-full bg-white/90 text-xl shadow-lg">{mute ? "🔇" : "🎵"}</button>
   );
 }

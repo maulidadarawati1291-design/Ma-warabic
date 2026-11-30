@@ -1,5 +1,6 @@
-@import url("https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Noto+Naskh+Arabic:wght@400;700&family=Noto+Color+Emoji&display=swap");
 @import "tailwindcss";
+:root { --font-baloo: "Baloo 2"; --font-arab: "Noto Naskh Arabic"; }
 @theme { --font-sans: var(--font-baloo), "Noto Color Emoji", ui-rounded, system-ui, sans-serif; }
 
 body { color: #2b2350; background: #fff6ec; }
@@ -94,3 +95,5 @@ img, svg { max-width: 100%; }
   .card, .panel { border-width: 3px; box-shadow: 0 4px 0 var(--c); }
   .btn { padding: .45rem 1.1rem; box-shadow: 0 4px 0 rgb(0 0 0 / .25); }
 }
+
+html[data-hero="1"] .topbar { display: none; }
