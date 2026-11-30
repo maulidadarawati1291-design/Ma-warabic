@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
 import { GAMES, themes } from "@/lib/data";
-import { getProfil, idOf, loadProg, type Profil, type Prog } from "@/lib/util";
+import { getProfil, idOf, loadProg, pullMerge, type Profil, type Prog } from "@/lib/util";
 import { badges, exportJSON, gameName, pct, statOf, tgl, topKata, unduh } from "@/lib/dash";
 import Avatar from "./Avatar";
 
@@ -21,6 +21,7 @@ export default function DashSiswa() {
     const p = getProfil();
     if (!p) { r.replace("/"); return; }
     setPf(p); setProg(loadProg());
+    void pullMerge(idOf(p.nama, p.absen)).then(() => setProg(loadProg()));
   }, [r]);
   if (!pf) return null;
 

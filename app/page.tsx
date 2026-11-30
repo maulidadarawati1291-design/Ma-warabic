@@ -3,7 +3,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ACCS, BGS, DEFAULT_LOOK, FACES, HAIRC, HAIRS, HIJABS, MOODS, OUTC, OUTFITS, SKINS, type Look, type Opt } from "@/lib/data";
-import { getProfil, idOf, loadProg, points, setProfil } from "@/lib/util";
+import { getProfil, idOf, loadProg, points, pullMerge, setProfil } from "@/lib/util";
 import { Illus } from "@/components/Illus";
 import Avatar, { type View } from "@/components/Avatar";
 import Hero from "@/components/Hero";
@@ -26,6 +26,7 @@ export default function Masuk() {
   const [look, setLook] = useState<Look>(DEFAULT_LOOK);
   const [pts, setPts] = useState(0);
   const [tab, setTab] = useState("sex");
+  const [busy, setBusy] = useState(false);
   useEffect(() => { const p = getProfil(); if (p) { setNama(p.nama); setAbsen(p.absen); setLook(p.avatar); } }, []);
   useEffect(() => { setPts(nama.trim() && absen.trim() ? points(loadProg(idOf(nama, absen))) : 0); }, [nama, absen]);
   // Setiap slide punya lagu sendiri.
@@ -56,6 +57,14 @@ export default function Masuk() {
       sex: look.sex, skin: rnd(SKINS.length), face: pick1(okI(FACES)), hair: pick1(okI(HAIRS)), hijab: look.sex && hj.length && Math.random() < 0.4 ? pick1(hj) : 0, hc: rnd(HAIRC.length),
       mood: pick1(okI(MOODS)), outfit: pick1(okI(OUTFITS)), oc: rnd(OUTC.length), acc: [...okI(ACCS)].sort(() => Math.random() - 0.5).slice(0, rnd(3)), bg: rnd(BGS.length),
     });
+  }
+  // Saat lanjut dari slide data: ambil hasil lama dari server (jika pernah masuk dari perangkat lain).
+  async function lanjutData() {
+    setBusy(true);
+    const rec = await pullMerge(idOf(nama, absen));
+    if (rec?.avatar && typeof rec.avatar.sex === "number" && Array.isArray(rec.avatar.acc)) setLook(rec.avatar);
+    setPts(points(loadProg(idOf(nama, absen))));
+    setBusy(false); setSlide(2);
   }
   function mulai() {
     if (!dataOk || need > pts) return;
@@ -123,7 +132,10 @@ export default function Masuk() {
               </label>
               {pts > 0 && <p className="mt-3 rounded-2xl bg-[#fff4d1] p-2 text-center font-extrabold">Selamat datang kembali! ⭐ {pts} poinmu masih tersimpan.</p>}
             </section>
-            {nav(dataOk)}
+            <div className="mt-5 flex gap-3">
+              <button type="button" className="btn flex-1 justify-center" style={{ "--c": "#e6dcff" } as CSSProperties} onClick={() => setSlide(0)}>◀ Kembali</button>
+              <button type="button" disabled={!dataOk || busy} className="btn flex-[2] justify-center text-xl" style={{ "--c": "#ff8fc0" } as CSSProperties} onClick={lanjutData}>{busy ? "Memeriksa…" : "Lanjut ▶"}</button>
+            </div>
           </>
         )}
 

@@ -82,3 +82,18 @@ export function unduh(nama: string, isi: string, tipe: string) {
 export const csv = (rows: (string | number)[][]) => "\ufeff" + rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\r\n");
 export const tgl = (at?: number) => (at ? new Date(at).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "-");
 export const pct = (v: number | null) => (v === null ? "-" : `${Math.round(v)}%`);
+
+// Gabungkan daftar siswa dari server dan perangkat ini (hasil yang lebih baru menang).
+export function mergeSiswa(a: Siswa[], b: Siswa[]): Siswa[] {
+  const m = new Map<string, Siswa>();
+  [...a, ...b].forEach((s) => {
+    const o = m.get(s.id);
+    if (!o) { m.set(s.id, { ...s, prog: JSON.parse(JSON.stringify(s.prog ?? {})) as Prog }); return; }
+    Object.entries(s.prog ?? {}).forEach(([slug, g]) => {
+      o.prog[slug] = o.prog[slug] ?? {};
+      Object.entries(g).forEach(([gid, r]) => { const x = o.prog[slug][gid]; if (!x || (r.at ?? 0) > (x.at ?? 0)) o.prog[slug][gid] = r; });
+    });
+    o.avatar = o.avatar ?? s.avatar;
+  });
+  return Array.from(m.values());
+}

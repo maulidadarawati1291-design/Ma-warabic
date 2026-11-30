@@ -2,9 +2,9 @@
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties } from "react";
 import { useRouter } from "next/navigation";
-import { GAMES, MISI, type Theme } from "@/lib/data";
+import { GAMES, MISI, themes, type Theme } from "@/lib/data";
 import { getProfil, loadProg, finished, resetIncomplete, saveRes, type Prog, type Res } from "@/lib/util";
-import { Scene } from "./Illus";
+import { Illus } from "./Illus";
 import { Kamus, Quiz, type Nav } from "./Play1";
 import { Balon, Match } from "./Play2";
 import { Huruf, Kalimat, Misi } from "./Play3";
@@ -32,6 +32,8 @@ export default function ThemeView({ theme }: { theme: Theme }) {
 
   const mine = prog[theme.slug] ?? {};
   const complete = GAMES.every((x) => finished(mine[x.id]));
+  const doneN = GAMES.filter((x) => finished(mine[x.id])).length;
+  const no = themes.findIndex((x) => x.slug === theme.slug) + 1;
   const save = (game: string, res: Res) => { saveRes(theme.slug, game, res); setProg(loadProg()); };
   const open = (i: number) => i === 0 || finished(mine[GAMES[i - 1].id]);
   const gi = GAMES.findIndex((x) => x.id === g);
@@ -45,11 +47,18 @@ export default function ThemeView({ theme }: { theme: Theme }) {
 
   return (
     <div style={{ "--c": theme.c } as CSSProperties}>
-      <div className="mt-4"><Scene t={theme} /></div>
-      <div className="mt-3 text-center">
-        <h1 className="arab text-3xl font-extrabold">{theme.ar}</h1>
-        <p className="text-xl font-bold">{theme.id}</p>
-      </div>
+      <header className="mt-4 rounded-3xl p-4 text-left shadow-md sm:p-5" style={{ background: `linear-gradient(135deg, ${theme.bg}, #fff 75%)`, border: `3px solid ${theme.c}` }}>
+        <div className="flex items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-extrabold tracking-wide">TEMA {no} DARI {themes.length}</p>
+            <h1 className="arab text-left text-2xl font-extrabold sm:text-3xl">{theme.ar}</h1>
+            <p className="text-lg font-bold">{theme.id}</p>
+            <div className="mt-2 h-3 rounded-full bg-white"><div className="h-3 rounded-full" style={{ width: `${(doneN / GAMES.length) * 100}%`, background: theme.c }} /></div>
+            <p className="mt-1 text-xs font-bold">{doneN} dari {GAMES.length} game selesai</p>
+          </div>
+          <span className="grid h-24 w-24 shrink-0 place-items-center rounded-full bg-white/80 shadow-inner sm:h-28 sm:w-28"><Illus e={theme.e} size={84} /></span>
+        </div>
+      </header>
       {!g ? (
         <>
           {complete ? (

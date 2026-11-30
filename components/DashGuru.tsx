@@ -1,7 +1,7 @@
 "use client";
 import { Fragment, useEffect, useState, type CSSProperties } from "react";
 import { GAMES, themes } from "@/lib/data";
-import { SC, allSiswa, csv, exportJSON, gameName, importJSON, pct, statOf, tgl, topKata, unduh, type Siswa } from "@/lib/dash";
+import { SC, allSiswa, csv, mergeSiswa, exportJSON, gameName, importJSON, pct, statOf, tgl, topKata, unduh, type Siswa } from "@/lib/dash";
 import Avatar from "./Avatar";
 
 // PIN hanya pembatas sederhana di sisi peramban, bukan keamanan sungguhan. Ubah lewat variabel NEXT_PUBLIC_GURU_PIN di Vercel.
@@ -17,13 +17,24 @@ export default function DashGuru() {
   const [sort, setSort] = useState("absen");
   const [open, setOpen] = useState<string | null>(null);
   const [msg, setMsg] = useState("");
-  useEffect(() => { try { if (sessionStorage.getItem("mw-guru") === "1") setOk(true); } catch {} }, []);
-  useEffect(() => { if (ok) setList(allSiswa()); }, [ok]);
+  const [mode, setMode] = useState<"online" | "lokal">("lokal");
+  // Ambil data siswa dari semua perangkat (online). Jika database belum dihubungkan, memakai data perangkat ini saja.
+  async function muat(p = pin): Promise<boolean> {
+    try {
+      const r = await fetch("/api/guru", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin: p }) });
+      if (r.status === 401) return false;
+      if (r.ok) { const j = (await r.json()) as { siswa: Siswa[] }; setList(mergeSiswa(j.siswa, allSiswa())); setMode("online"); return true; }
+    } catch {}
+    if (p !== PIN) return false;
+    setList(allSiswa()); setMode("lokal"); return true;
+  }
+  useEffect(() => { try { const p = sessionStorage.getItem("mw-guru-pin"); if (p) { setPin(p); void muat(p).then((v) => { if (v) setOk(true); }); } } catch {} }, []);
+  useEffect(() => { if (!ok) return; const t = window.setInterval(() => { void muat(); }, 30000); return () => window.clearInterval(t); }, [ok, pin]);
 
   if (!ok) {
     return (
       <main className="mx-auto max-w-sm px-4 py-12 text-center">
-        <form className="card bg-white p-6" style={{ "--c": "#a78bfa" } as CSSProperties} onSubmit={(e) => { e.preventDefault(); if (pin === PIN) { try { sessionStorage.setItem("mw-guru", "1"); } catch {} setOk(true); } else setErr("PIN belum tepat, coba lagi ya."); }}>
+        <form className="card bg-white p-6" style={{ "--c": "#a78bfa" } as CSSProperties} onSubmit={async (e) => { e.preventDefault(); if (await muat(pin)) { try { sessionStorage.setItem("mw-guru-pin", pin); } catch {} setOk(true); } else setErr("PIN belum tepat, coba lagi ya."); }}>
           <p className="text-5xl">🧑‍🏫</p>
           <h1 className="text-2xl font-extrabold">Dashboard Guru</h1>
           <input type="password" value={pin} onChange={(e) => setPin(e.target.value)} placeholder="Masukkan PIN guru" aria-label="PIN guru" className="mt-4 w-full rounded-2xl border-4 border-[#a78bfa] px-4 py-2 text-center text-xl font-bold" />
@@ -47,16 +58,16 @@ export default function DashGuru() {
     <main className="mx-auto max-w-5xl px-4 py-8">
       <div className="card bg-white p-5 text-center" style={{ "--c": "#a78bfa" } as CSSProperties}>
         <h1 className="text-3xl font-extrabold">🧑‍🏫 Dashboard Guru</h1>
-        <p className="font-bold">Rekap hasil belajar siswa yang tersimpan di perangkat ini.</p>
+        <p className="font-bold">{mode === "online" ? "🌐 Online: menampilkan hasil siswa dari semua perangkat (diperbarui otomatis tiap 30 detik)." : "💾 Database online belum dihubungkan: hanya menampilkan data perangkat ini."}</p>
         <div className="no-print mt-3 flex flex-wrap justify-center gap-2">
-          <button className="btn" onClick={() => setList(allSiswa())}>🔄 Muat ulang</button>
+          <button className="btn" onClick={() => { void muat(); }}>🔄 Muat ulang</button>
           <button className="btn" onClick={csvRingkas}>📄 Rekap (CSV)</button>
           <button className="btn" onClick={csvRinci}>📋 Rincian game (CSV)</button>
           <button className="btn" onClick={() => unduh("data-ma-warabic.json", exportJSON(list), "application/json")}>💾 Cadangkan data</button>
           <button className="btn" onClick={() => window.print()}>🖨️ Cetak</button>
         </div>
         <label className="no-print mt-3 inline-block rounded-2xl bg-[#f3ecff] px-4 py-2 text-sm font-bold">📥 Gabungkan data dari perangkat lain (.json):{" "}
-          <input type="file" accept="application/json" onChange={async (e) => { const f = e.target.files?.[0]; if (!f) return; try { const n = importJSON(await f.text()); setMsg(`${n} siswa berhasil digabungkan.`); setList(allSiswa()); } catch { setMsg("Berkas tidak bisa dibaca."); } e.target.value = ""; }} />
+          <input type="file" accept="application/json" onChange={async (e) => { const f = e.target.files?.[0]; if (!f) return; try { const n = importJSON(await f.text()); setMsg(`${n} siswa berhasil digabungkan.`); void muat(); } catch { setMsg("Berkas tidak bisa dibaca."); } e.target.value = ""; }} />
         </label>
         {msg && <p className="mt-2 font-bold" aria-live="polite">{msg}</p>}
       </div>

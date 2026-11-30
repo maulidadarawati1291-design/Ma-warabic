@@ -73,6 +73,7 @@ export function setProfil(p: Profil) {
     reg[idOf(p.nama, p.absen)] = { nama: p.nama, absen: p.absen, avatar: p.avatar };
     localStorage.setItem("mawarabic:siswa", JSON.stringify(reg));
   } catch {}
+  void pushNow();
 }
 const cur = () => { const p = getProfil(); return p ? idOf(p.nama, p.absen) : "tamu"; };
 
@@ -85,6 +86,7 @@ export function saveRes(slug: string, game: string, r: Res) {
   const o = p[slug]?.[game];
   if (!o || r.score >= o.score) p[slug] = { ...p[slug], [game]: { ...r, at: Date.now() } };
   try { localStorage.setItem("mawarabic:v2:" + cur(), JSON.stringify(p)); } catch {}
+  void pushNow();
 }
 export const points = (p: Prog) => Object.values(p).flatMap((g) => Object.values(g)).reduce((a, r) => a + r.score * 10, 0);
 export const finished = (r?: Res) => !!r; // game dianggap selesai setelah dimainkan sampai akhir, tidak harus sempurna
@@ -96,5 +98,35 @@ export function resetIncomplete(slug: string, games: number) {
   if (p[slug] && Object.values(p[slug]).filter(finished).length < games) {
     delete p[slug];
     try { localStorage.setItem("mawarabic:v2:" + cur(), JSON.stringify(p)); } catch {}
+    void pushNow([slug]);
   }
+}
+
+// Sinkronisasi online: hasil siswa dikirim ke server agar muncul di dashboard guru dari semua perangkat.
+// Jika database belum dihubungkan, semuanya tetap berjalan seperti biasa memakai data perangkat.
+export async function pushNow(del?: string[]) {
+  if (typeof window === "undefined") return;
+  const p = getProfil();
+  if (!p) return;
+  try {
+    await fetch("/api/sync", { method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true, body: JSON.stringify({ id: idOf(p.nama, p.absen), nama: p.nama, absen: p.absen, avatar: p.avatar, prog: loadProg(), del }) });
+  } catch {}
+}
+
+// Ambil hasil lama siswa dari server dan gabungkan ke perangkat ini (yang lebih baru menang).
+export async function pullMerge(id: string): Promise<{ avatar?: Look } | null> {
+  try {
+    const r = await fetch(`/api/sync?id=${encodeURIComponent(id)}`, { cache: "no-store" });
+    if (!r.ok) return null;
+    const rec = ((await r.json()) as { siswa: { avatar?: Look; prog?: Prog } | null }).siswa;
+    if (!rec) return null;
+    const local = loadProg(id);
+    let changed = false;
+    Object.entries(rec.prog ?? {}).forEach(([slug, g]) => Object.entries(g).forEach(([gid, res]) => {
+      const o = local[slug]?.[gid];
+      if (!o || (res.at ?? 0) > (o.at ?? 0)) { local[slug] = { ...local[slug], [gid]: res }; changed = true; }
+    }));
+    if (changed) localStorage.setItem("mawarabic:v2:" + id, JSON.stringify(local));
+    return rec;
+  } catch { return null; }
 }

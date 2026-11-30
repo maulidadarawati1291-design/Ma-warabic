@@ -58,3 +58,14 @@ Suara mengikuti jenis karakter (perempuan atau laki-laki). Efek suara sorak dan 
 ## Halaman awal (4 slide)
 1. Selamat datang (ikon, حَمَاسٌ وَنَشَاطٌ، مَرْحَبًا)  2. Isi datamu (Kartu Petualang)  3. Buat karakter (Ruang Ganti)  4. Mulai petualangan. Tiap slide punya lagu sendiri.
 Karakter berupa kartun seluruh badan yang digambar dengan SVG (`components/Avatar.tsx`).
+
+## Hasil dari semua perangkat (dashboard guru online)
+Hasil siswa dikirim otomatis ke database online sehingga dashboard guru menampilkan semua siswa dari perangkat apa pun, dan siswa yang masuk dari perangkat baru mendapatkan poin dan progresnya kembali.
+Cara menghubungkan (sekali saja):
+1. Di Vercel, buka proyek → **Storage** → **Create Database** → pilih **Upstash Redis** (paket gratis) → hubungkan ke proyek ini.
+2. Vercel otomatis menambahkan `KV_REST_API_URL` dan `KV_REST_API_TOKEN`. (Opsional) tambahkan variabel `GURU_PIN` untuk mengganti PIN guru (bawaan `guru123`).
+3. **Redeploy**. Tanpa langkah ini web tetap berjalan, tetapi dashboard guru hanya menampilkan data perangkat itu sendiri.
+Catatan: nama, nomor absen, karakter, dan nilai siswa tersimpan di database tersebut. Pastikan sekolah dan orang tua mengetahuinya. PIN guru diperiksa di server.
+
+## Peta dan tampilan
+Peta Petualangan berupa peta harta karun dengan 9 pulau, jalur berkelok, dan karakter yang berdiri di pulau yang sedang dikerjakan. Ukuran huruf dan komponen menyesuaikan HP, tablet, dan laptop (`app/globals.css`).
